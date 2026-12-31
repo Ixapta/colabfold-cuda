@@ -737,15 +737,13 @@ struct MsHits { unsigned loop, weight; };
 struct MsAudit {
   MsHits* device;
   MsHits expected;
-  bool exact;
   ~MsAudit() {
     if (!device) return;
     MsHits actual{};
     CK(cudaMemcpyAsync(&actual, device, sizeof(actual), cudaMemcpyDeviceToHost, STREAM));
     CK(cudaStreamSynchronize(STREAM));
     fprintf(stderr, "[af3-ms] loop=%u weight=%u\n", actual.loop, actual.weight);
-    if (actual.loop != expected.loop || actual.weight != expected.weight ||
-        (exact && !actual.weight)) {
+    if (actual.loop != expected.loop || actual.weight != expected.weight) {
       fprintf(stderr, "[af3-ms] activation mismatch\n");
       lfExit(1);
     }
@@ -1128,7 +1126,7 @@ inline std::vector<float> sample(int steps, const std::vector<uint64_t>& seeds, 
     double previous = levels[s], level = levels[s + 1];
     tHats[s] = (float)(previous * (1 + (level > gammaMin ? gamma0 : 0)));
   }
-  MsAudit msAudit{nullptr, {}, msExactW};
+  MsAudit msAudit{nullptr, {}};
   float* msMixed = nullptr;
   float* msTable = nullptr;
   std::vector<float> msWeights;

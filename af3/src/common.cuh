@@ -271,6 +271,15 @@ inline LF_TLS bool PV_HACC_HOLD = false;   // ...and for the fold being run only
 // (claude) this seed's trunk overflowed and was run again alone: its diffusion takes AF3_QKVG8 3 (f16 [q | k], e4m3 V + gate)
 // for 6; the whole-seed second run had all of it f16 - ligand-CA lDDT of 7 NAD / FAD / NAP / heme jobs -.026 +- .006 with 6, +.007 +- .010 with 3 (q680)
 inline LF_TLS bool PV_TRUNK_REDONE = false;
+// Ligand-job diffusion precision guard (AF3_LIG_DIFF16: 0=off, 1=FP16 token Q/K/V/gate + AdaLN + all-step FP16 atom attention/FFN,
+// 2=default full FP16 diffusion with fast FP8 trunk; zero overhead on protein jobs where LIG_JOB is false).
+inline LF_TLS bool LIG_JOB = false;
+inline int ligDiff16Mode() {
+  static const int m = getenv("AF3_LIG_DIFF16") ? atoi(getenv("AF3_LIG_DIFF16")) : 2;
+  return LIG_JOB ? m : 0;
+}
+inline bool ligDiff16On() { return ligDiff16Mode() >= 1; }
+inline bool ligDiff16Full() { return ligDiff16Mode() >= 2; }
 // (claude #836) this fold's 16-bit K shift stays at 4 (gout90::qkvKShift): set by the driver for every fold, true where the job holds
 // tokens that are not standard protein, and from a trunk's first overflow on whatever the job is (Fable's rule: by the measured overflow)
 inline LF_TLS bool KSHIFT_SMALL = false;

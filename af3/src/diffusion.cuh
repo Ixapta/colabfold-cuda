@@ -5459,7 +5459,7 @@ void diffusionTransformer(float* act, const float* cond, const float* mask, int 
     if constexpr (std::is_same_v<T, half>) {
       static const bool on = fp8TriHopper() && !(getenv("AF3_NR8") && !atoi(getenv("AF3_NR8"))) && !(getenv("AF3_UP8") && !atoi(getenv("AF3_UP8")))
                              && !(getenv("AF3_DOWN8") && !atoi(getenv("AF3_DOWN8"))) && !(getenv("AF3_UPSW90") && !atoi(getenv("AF3_UPSW90")));
-      nr8 = on && noResidual && !tok && C == 768 && I == 1536 && krows >= 64 && (ldr % 4) == 0 && (ldn % 4) == 0
+      nr8 = on && !fl90::ligDiff16Full() && noResidual && !tok && C == 768 && I == 1536 && krows >= 64 && (ldr % 4) == 0 && (ldn % 4) == 0
             && !hasW(B + ".ffwAToB") && upsw90::use((int)krows, C, I);
       if (nr8) { nrTn8 = scratch<uint8_t>("dt.tn8", sProws * C); zeroOnce(nrTn8, sProws * C); }
     }
